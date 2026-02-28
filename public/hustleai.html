@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DominAI</title>
+  <link rel="icon" type="image/png" href="/icon.png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="/icon.png" />
+<link rel="manifest" href="/web-app-manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Vina+Sans&family=Inter&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #000000;
+      color: #eb490c;
+      min-height: 100vh;
+    }
+    h1, h2, h3 {
+      font-family: 'Vina Sans', sans-serif;
+    }
+    textarea {
+      background-color: #111111;
+      color: #eb490c;
+      border: 2px solid #eb490c;
+      border-radius: 0.5rem;
+      padding: 0.75rem;
+      font-size: 1rem;
+      resize: vertical;
+    }
+   removeFileBtn {
+   background: transparent;
+   border: none;
+   cursor: pointer;
+   font-size: 14px;
+   line-height: 1;
+}
+    button {
+      background-color: #eb490c;
+      color: #000000;
+      font-weight: 700;
+      border-radius: 0.375rem;
+      padding: 0.5rem 1.25rem;
+      transition: background-color 0.3s ease;
+    }
+    button:hover {
+      background-color: #d13e0a;
+    }
+    pre {
+      background-color: #111111;
+      border: 1px solid #eb490c;
+      border-radius: 0.5rem;
+      padding: 1rem;
+      white-space: pre-wrap;
+      max-width: 80vw;
+      margin: 1rem auto;
+      color: #eb490c;
+      text-align: left;
+      font-family: 'Courier New', Courier, monospace;
+    }
+  @media (max-width: 767px) {
+  #crypto-corner {
+    display: none !important;
+  }
+}
+  @media (max-width: 767px) {
+  .prompt-buttons-container {
+    display: none !important;
+  }
+}
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <main class="flex-grow flex flex-col items-center px-4 py-10 max-w-4xl mx-auto">
+    <h1 id="welcome-text" class="text-4xl md:text-5xl font-vinaSans mb-6 text-center">Welcome to HustleAI</h1>
+    <p id="tagline" class="mb-12 text-lg md:text-xl text-center text-orange-400 font-semibold transition-opacity duration-700 ease-in-out"></p>
+
+    <textarea id="userInput" rows="6" placeholder="Ask me anything about business, crypto, stocks, or mindset..." class="w-full max-w-3xl mb-4"></textarea>
+
+    <div class="absolute top-4 left-4 flex items-center space-x-2 z-50">
+      <label for="modeSelect" class="text-sm font-bold text-orange-500 hidden sm:inline">Mode:</label>
+      <select id="modeSelect" class="bg-neutral-900 border border-orange-500 text-orange-500 px-2 py-1 rounded text-sm">
+        <option value="no-bs">🔥 No-BS Mode</option>
+        <option value="smart">🧠 Smart Hustle</option>
+        <option value="investor">🤖 AI Investor</option>
+      </select>
+    </div>
+
+    <div class="flex flex-col items-center w-full max-w-3xl mb-4">
+      <div class="flex gap-4 flex-wrap">
+       <button onclick="document.getElementById('chartUpload').click()" class="bg-orange-500 text-black font-bold py-2 px-6 rounded hover:bg-orange-400 transition">
+  Upload Image 📈
+</button>
+        <button onclick="downloadChat()" class="bg-orange-600 hover:bg-orange-500 rounded px-4 py-2 text-black font-bold">
+          📸 Save Answer
+        </button>
+      </div>
+<input 
+  type="file" 
+  id="chartUpload" 
+  accept="image/*" 
+  multiple 
+  style="position:absolute; left:-9999px" 
+  onchange="updateFileName()" 
+/>
+
+ <span id="fileName" class="text-orange-400 mt-2 text-sm flex items-center gap-1">
+  <span id="fileText">No file selected</span>
+  <button id="removeFileBtn" onclick="removeFile()" class="hidden text-orange-500 hover:text-orange-300 font-bold text-xs">×</button>
+</span>
+    </div>
+
+    <button id="sendBtn" onclick="send()" class="hover:brightness-90">Send</button>
+    <pre id="output"></pre>
+
+   <div class="prompt-buttons-container mt-12 flex flex-wrap justify-center gap-4 max-w-3xl">
+  <button class="prompt-btn bg-gray-800 border border-orange-600 text-orange-500 font-bold py-2 px-4 rounded hover:bg-orange-500 hover:text-black transition" onclick="usePrompt('What crypto should I buy in 2025 for 10x?')">What crypto should I buy in 2025 for 10x?</button>
+  <button class="prompt-btn bg-gray-800 border border-orange-600 text-orange-500 font-bold py-2 px-4 rounded hover:bg-orange-500 hover:text-black transition" onclick="usePrompt('How do I build self-discipline fast?')">How do I build self-discipline fast?</button>
+</div>
+  </main>
+
+  <!-- BTC/ETH visible only on DESKTOP -->
+<div id="crypto-corner" class="fixed top-5 right-5 bg-black bg-opacity-80 text-orange-500 p-4 rounded-lg shadow-lg font-vinaSans text-lg" style="font-family: 'Vina Sans', sans-serif;">
+  <div id="btc-price">BTC: ...</div>
+  <div id="eth-price">ETH: ...</div>
+</div>
+
+
+<script>
+  // ================= Memorie Persistenta =================
+  let chatMemory = JSON.parse(localStorage.getItem('dominaiMemory') || '[]');
+
+  function addToMemory(role, content) {
+    const message = { role, content, timestamp: new Date().toISOString() };
+    chatMemory.push(message);
+    localStorage.setItem('dominaiMemory', JSON.stringify(chatMemory));
+  }
+
+  function clearMemory() {
+    chatMemory = [];
+    localStorage.removeItem('dominaiMemory');
+    document.getElementById('output').textContent = '';
+    document.getElementById('userInput').value = '';
+  }
+  // ========================================================
+
+  const translations = {
+    en: {
+      welcome: "DominAI – Your No-BS Coach",
+      tagline: "Your AI partner in business, trading, crypto, and mindset."
+    },
+    ro: {
+      welcome: "HustleAI – Coach-ul tău fără bla-bla",
+      tagline: "Partenerul tău AI în business, trading, crypto și mindset."
+    }
+  };
+
+  function setLanguage(lang) {
+    document.getElementById("welcome-text").innerText = translations[lang].welcome;
+    document.getElementById("tagline").innerText = translations[lang].tagline;
+  }
+
+  setLanguage("en"); // fallback
+
+  // Listen for paste event to capture images from clipboard
+window.addEventListener('paste', async (e) => {
+  const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+  for (const item of items) {
+    if (item.type.indexOf("image") === 0) {
+      const blob = item.getAsFile();
+      const file = new File([blob], "pasted-image.png", { type: blob.type });
+
+      // Adaug fișierul în input
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(file);
+      document.getElementById('chartUpload').files = dataTransfer.files;
+
+      // Actualizează textul și afișează X-ul
+      updateFileName();
+
+      e.preventDefault();
+      break;
+    }
+  }
+});
+
+  function usePrompt(text) {
+    document.getElementById("userInput").value = text;
+    send(text);
+  }
+
+  function toBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result.split(',')[1]);
+      reader.onerror = error => reject(error);
+    });
+  }
+
+ function updateFileName() {
+  const fileInput = document.getElementById("chartUpload");
+  const fileText = document.getElementById("fileText");
+  const removeBtn = document.getElementById("removeFileBtn");
+
+  if(fileInput.files.length > 2){
+    alert("Poți încărca maxim 2 imagini simultan.");
+    fileInput.value = "";
+    fileText.textContent = "No file selected";
+    removeBtn.classList.add("hidden");
+    return;
+  }
+
+  if (fileInput.files.length > 0) {
+    fileText.textContent = Array.from(fileInput.files).map(f => f.name).join(", ");
+    removeBtn.classList.remove("hidden");
+  } else {
+    fileText.textContent = "No file selected";
+    removeBtn.classList.add("hidden");
+  }
+}
+function removeFile() {
+  const fileInput = document.getElementById("chartUpload");
+  fileInput.value = "";
+  updateFileName();
+}
+
+  // Lista monedelor de top (CoinGecko IDs)
+  const topCoins = ['bitcoin', 'ethereum', 'solana', 'binancecoin', 'ripple', 'cardano', 'dogecoin'];
+
+  // Fetch prețuri live pentru monedele de top
+  async function fetchTopCoinsData(coins = topCoins) {
+    const ids = coins.join(',');
+    try {
+      const res = await fetch(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${ids}`);
+      const data = await res.json();
+
+      const result = {};
+      for (const coin of data) {
+        result[coin.symbol.toUpperCase()] = {
+          price: coin.current_price,
+          resistance: null // poți adăuga calcul/logică mai târziu
+        };
+      }
+      return result;
+    } catch (error) {
+      console.error('Fetch top coins data error:', error);
+      return {};
+    }
+  }
+
+async function send(customText = null) {
+  const input = document.getElementById("userInput");
+  const chartFiles = document.getElementById("chartUpload").files;
+  const output = document.getElementById("output");
+  const selectedMode = document.getElementById("modeSelect").value;
+
+  // 1️⃣ Ia promptul sistem pentru modul selectat
+  let modePrompt = '';
+  try {
+    const resPrompt = await fetch(`/api/prompt?mode=${selectedMode}`);
+    const dataPrompt = await resPrompt.json();
+    modePrompt = dataPrompt.prompt || '';
+  } catch {
+    modePrompt = '';
+  }
+
+  const userText = customText ?? input.value.trim();
+  if (!userText && chartFiles.length === 0) return;
+
+  localStorage.setItem("hustleai-mode", selectedMode);
+  output.textContent = "DominAI is locked in...";
+
+  try {
+    // 2️⃣ Construiește mesajele care merg la backend
+    const messagesToSend = [
+      { role: "system", content: modePrompt + `
+You are an AI that explains crypto and stock info very simply, like a curious student asking and answering. 
+Use only provided prices from API. If unknown, say "I don't know". 
+Include current price, recent high/low, and % change.
+Answer in the same language as the user.
+` },
+      ...chatMemory // memoria existentă
+    ];
+
+    // Adaugă mesajul curent al userului
+    if (userText) {
+      messagesToSend.push({ role: "user", content: userText });
+      addToMemory('user', userText); // păstrează în memorie
+    }
+
+    // 3️⃣ Include imaginile încărcate
+    if (chartFiles.length > 0) {
+      for (const file of chartFiles) {
+        const base64Image = await toBase64(file);
+        messagesToSend.push({
+          role: "user",
+          content: `[Image attached: data:image/png;base64,${base64Image}]`
+        });
+      }
+    }
+
+    // 4️⃣ Extrage simbolurile din text pentru backend
+    const stockSymbols = (userText.match(/\b[A-Z]{1,5}\b/g) || []).map(s => s.toUpperCase());
+
+    // 5️⃣ Trimite la backend
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: messagesToSend, symbols: stockSymbols })
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      const errMsg = data?.error || `API error: ${response.status} ${response.statusText}`;
+      throw new Error(errMsg);
+    }
+
+    // 6️⃣ Afișează răspunsul AI
+    output.textContent = (data.response || '').toString().trim() || 'No response from server.';
+    if (data.response) addToMemory('assistant', data.response); // adaugă în memorie
+
+    input.value = "";
+    removeFile(); // dacă s-au trimis fișiere, resetează input-ul
+
+  } catch (error) {
+    output.textContent = `Error: ${error.message}`;
+  }
+}
+
+  
+  async function updatePrices() {
+    try {
+      const res = await fetch('https://api.coinbase.com/v2/exchange-rates?currency=USD');
+      const data = await res.json();
+      const btcPrice = parseFloat(1 / data.data.rates.BTC).toFixed(0);
+      const ethPrice = parseFloat(1 / data.data.rates.ETH).toFixed(0);
+      document.getElementById('btc-price').innerText = `BTC: $${parseInt(btcPrice).toLocaleString()}`;
+      document.getElementById('eth-price').innerText = `ETH: $${parseInt(ethPrice).toLocaleString()}`;
+    } catch {
+      document.getElementById('btc-price').innerText = `BTC: n/a`;
+      document.getElementById('eth-price').innerText = `ETH: n/a`;
+    }
+  }
+
+  updatePrices();
+  setInterval(updatePrices, 60000);
+
+  const dynamicMessages = [
+    "Crush excuses. Build income. Stay focused.",
+    "Your AI weapon for domination in crypto & business.",
+    "Discipline > dopamine. Execute like a machine.",
+    "No fluff. No weakness. Only results.",
+    "Think long. Stay hard. HustleAI active.",
+    "You don’t need luck. You need HustleAI.",
+    "You're stressed because you're doing too little.",
+    "You need to be a winner before you win.",
+    "Keep going.",
+    "Obsession beats talent.",
+    "The present is the greatest gift.",
+    "Stop waiting for an easy way."
+  ];
+
+  const taglineElement = document.getElementById("tagline");
+  let msgIndex = 0;
+  function rotateTagline() {
+    taglineElement.style.opacity = 0;
+    setTimeout(() => {
+      taglineElement.textContent = dynamicMessages[msgIndex];
+      taglineElement.style.opacity = 1;
+      msgIndex = (msgIndex + 1) % dynamicMessages.length;
+    }, 400);
+  }
+
+  rotateTagline();
+  setInterval(rotateTagline, 4000);
+
+  function downloadChat() {
+    const element = document.getElementById("output");
+    html2canvas(element).then(canvas => {
+      const link = document.createElement('a');
+      link.download = 'dominai_response.png';
+      link.href = canvas.toDataURL();
+      link.click();
+    });
+  }
+
+  const lastMode = localStorage.getItem("hustleai-mode");
+  if (lastMode) {
+    document.addEventListener('DOMContentLoaded', () => {
+      const modeSelect = document.getElementById("modeSelect");
+      if (modeSelect) modeSelect.value = lastMode;
+    });
+  }
+  document.getElementById("userInput").addEventListener("keydown", function (e) {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault(); // evită newline-ul
+    send(); // trimite mesajul
+  }
+});
+</script>
+</body>
+</html>
+

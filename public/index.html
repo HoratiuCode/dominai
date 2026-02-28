@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DominAI – Build Smarter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Vina+Sans&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+<link rel="icon" href="/icon.png" type="image/png" />
+     <link rel="apple-touch-icon" href="/icon.png" />
+<link rel="manifest" href="/web-app-manifest.json" />
+    <style>
+      #matrix-intro {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: #000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        transition: opacity 0.8s ease;
+      }
+      #matrix-intro.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #matrix-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0.9;
+      }
+      .dominai-logo {
+        position: relative;
+        z-index: 2;
+        font-family: 'Vina Sans', cursive;
+        font-size: clamp(3rem, 12vw, 6rem);
+        font-weight: 400;
+        color: #ff5500;
+        text-shadow: 0 0 20px #ff5500, 0 0 40px #ff5500, 0 0 60px rgba(255,85,0,0.5);
+        letter-spacing: 0.05em;
+        user-select: none;
+      }
+    </style>
+    <!-- Logo Bar -->
+    <header class="fixed top-0 left-0 w-full z-50 px-6 py-3 flex items-center justify-between bg-gradient-to-r from-black via-zinc-900 to-black backdrop-blur-md border-b border-zinc-800 shadow-lg">
+      <a href="/" class="flex items-center gap-2">
+        <img src="icon.png" alt="HustleAI Logo" class="h-8 w-8" />
+      </a>
+    </header>
+
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+        background: linear-gradient(135deg, #0d0d0d, #1a1a1a);
+        color: #ffffff;
+      }
+      .vina {
+        font-family: 'Vina Sans', cursive;
+      }
+      .neon {
+        color: #ff5500;
+      }
+      .glass {
+        backdrop-filter: blur(10px);
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Matrix intro splash -->
+    <div id="matrix-intro">
+      <canvas id="matrix-canvas"></canvas>
+      <div class="dominai-logo">DominAI</div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="min-h-screen flex flex-col justify-center items-center text-center px-6 bg-gradient-to-br from-black via-zinc-900 to-gray-800">
+      <h1 class="text-5xl md:text-6xl vina neon">Hustle Smarter, Not Harder</h1>
+      <p class="mt-6 text-lg max-w-xl mx-auto text-gray-300">
+        Your AI coach for crypto, mindset, and execution.</p>
+       <p class="mt-6 text-lg max-w-xl mx-auto text-gray-300"> No fluff. Just results.
+      </p>
+      <div class="mt-8 flex justify-center gap-4 flex-wrap">
+        <a href="hustleai.html" class="bg-orange-500 hover:bg-orange-600 px-8 py-3 rounded-full text-black font-bold shadow-xl transition">Start Using DominAI</a>
+      </div>
+      <p class="mt-4 text-sm text-gray-400 italic">No signup. No excuses. Just clarity.</p>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-24 px-4 text-center bg-[#0d0d0d]">
+      <h2 class="text-4xl md:text-5xl vina neon mb-12">What You Can Do With DominAI</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10 max-w-6xl mx-auto text-gray-300">
+        <div class="glass p-6 rounded-3xl">
+          <h3 class="text-xl font-semibold mb-2 text-orange-400">🚀 Validate Startup Ideas</h3>
+          <p>Ask DominAI if your product idea has potential and how to launch fast.</p>
+        </div>
+        <div class="glass p-6 rounded-3xl">
+          <h3 class="text-xl font-semibold mb-2 text-orange-400">📈 Analyze Crypto & Stocks</h3>
+          <p>From charts to catalysts, HustleAI gives you a trader's breakdown instantly.</p>
+        </div>
+        <div class="glass p-6 rounded-3xl">
+          <h3 class="text-xl font-semibold mb-2 text-orange-400">🧠 Improve Your Mindset</h3>
+          <p>Get hit with raw advice, like a real coach. Zero sugar-coating. Just truth.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- DominAI Coach -->
+    <section class="py-24 px-4 text-center bg-[#0d0d0d]">
+      <h2 class="text-4xl md:text-5xl vina neon mb-6">Meet DominAI – Your Tactical Coach</h2>
+      <p class="text-gray-400 mb-10 max-w-xl mx-auto">Instant answers. Brutal clarity. Built for builders who play to win.</p>
+      <div class="flex justify-center">
+        <div class="glass p-6 rounded-2xl w-full max-w-2xl">
+          <textarea class="w-full bg-transparent p-4 border border-orange-400 text-orange-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-400" rows="4" placeholder="What should I build next with AI?"></textarea>
+          <a href="hustleai.html" class="mt-4 block text-center bg-orange-500 hover:bg-orange-600 px-6 py-2 rounded-xl text-black font-bold w-full transition">Ask DominAI</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why DominAI -->
+    <section class="py-24 px-4 text-center bg-gradient-to-b from-black to-[#111]">
+      <h2 class="text-3xl md:text-4xl vina neon mb-10">Why DominAI</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto text-gray-300">
+        <div class="glass p-6 rounded-xl">
+          <h3 class="text-xl font-bold text-red-400 mb-2">Without DominAI</h3>
+          <ul class="space-y-1 text-sm">
+            <li>Overthinking every decision</li>
+            <li>No clear plan, no strategy</li>
+            <li>Confused by noise online</li>
+          </ul>
+        </div>
+        <div class="glass p-6 rounded-xl">
+          <h3 class="text-xl font-bold text-green-400 mb-2">With DominAI</h3>
+          <ul class="space-y-1 text-sm">
+            <li>Instant answers from your AI coach</li>
+            <li>Clear roadmap to build & grow</li>
+            <li>Less time wasted, more wins stacked</li>
+          </ul>
+        </div>
+      </div>
+      <p class="mt-10 text-sm text-gray-400 italic">Clarity > Confusion. Direction > Distraction.</p>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 text-center text-sm text-gray-500 border-t border-[#222] bg-black">
+      <p>Built with focus, code, and caffeine.</p>
+    </footer>
+
+    <script>
+      (function() {
+        const intro = document.getElementById('matrix-intro');
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
+
+        const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+        const fontSize = 14;
+        let columns = 0;
+        let drops = [];
+
+        function resize() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+          columns = Math.floor(canvas.width / fontSize);
+          drops = Array(columns).fill(1);
+        }
+
+        function draw() {
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.fillStyle = '#ff5500';
+          ctx.font = fontSize + 'px monospace';
+
+          for (let i = 0; i < drops.length; i++) {
+            const char = chars[Math.floor(Math.random() * chars.length)];
+            ctx.fillText(char, i * fontSize, drops[i] * fontSize);
+
+            if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+              drops[i] = 0;
+            }
+            drops[i]++;
+          }
+        }
+
+        function hideIntro() {
+          intro.classList.add('hidden');
+          setTimeout(() => intro.remove(), 800);
+        }
+
+        resize();
+        window.addEventListener('resize', resize);
+
+        const interval = setInterval(draw, 50);
+
+        intro.addEventListener('click', () => {
+          clearInterval(interval);
+          hideIntro();
+        });
+
+        setTimeout(() => {
+          clearInterval(interval);
+          hideIntro();
+        }, 3500);
+      })();
+    </script>
+  </body>
+</html>
